@@ -75,6 +75,7 @@ The date is the key, so there can be only one record per day. Colour, font, mode
 
 ## Backup and restore
 
+- A JSON backup is saved to Downloads automatically, once a day, on the first **Save** of a daily entry.
 - **JSON** holds all daily and monthly records. Goals, height and appearance are not included.
 - The whole file is checked before anything is written. A bad file changes nothing.
 - **Merge** adds missing records and keeps the phone's version unless you choose the backup's.

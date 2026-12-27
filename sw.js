@@ -1,5 +1,5 @@
 // Bump VERSION whenever any app file changes, or phones keep the old copy.
-const VERSION = 'v12';
+const VERSION = 'v13';
 const PREFIX = 'health-tracker-';
 const CACHE = PREFIX + VERSION;
 const ASSETS = [

@@ -26,6 +26,14 @@ async function exportJson(prefix = 'health-backup') {
   await show();
 }
 
+/** Saves one backup a day to Downloads. Returns false if today already has one. */
+export async function dailyBackup() {
+  const last = await db.getMeta('lastBackupAt');
+  if (last && toDateString(new Date(last)) === toDateString()) return false;
+  await exportJson();
+  return true;
+}
+
 async function exportDaily(month) {
   const records = await db.getAll('daily');
   if (!records.some((r) => !month || r.date.startsWith(month))) return toast('No records to export.');

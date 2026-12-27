@@ -4,6 +4,7 @@ import {
   MEASURE_FIELDS, MEASURE_TEXT_FIELDS, TEA_FIELDS, TEXT_FIELDS, TIME_FIELDS,
   addDays, formatDate, formatSleep, formatTime, isValidDate, sleepHours, teaTotal, toDateString,
 } from '../logic.js';
+import { dailyBackup } from './backup.js';
 
 let form;
 let monthlyForm;
@@ -127,7 +128,12 @@ async function saveDaily(event) {
   }
   daily.dirty = false;
   await loadDaily(record.date);
-  toast('Saved');
+  // The record is already saved, so a failed backup must not say otherwise.
+  try {
+    toast(await dailyBackup() ? 'Saved. Backup sent to Downloads.' : 'Saved');
+  } catch {
+    toast('Saved, but the backup failed. Use the Backup screen.');
+  }
 }
 
 async function saveMonthly(event) {
