@@ -1,0 +1,75 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Database tests</title>
+<h1>Database tests</h1>
+<pre id="out">Running…</pre>
+<script type="module">
+  import { createStore } from '../js/db.js';
+  import { buildBackup, parseBackup, planImport } from '../js/backup.js';
+
+  // A separate database, so real records are never touched.
+  const db = createStore('health-tracker-test');
+  const lines = [];
+  let failed = 0;
+
+  const check = (name, condition) => {
+    if (!condition) failed += 1;
+    lines.push(`${condition ? 'PASS' : 'FAIL'} ${name}`);
+  };
+  const day = (date, lunch = '') => ({
+    date, wakeUp: '06:00', exercise: true, breakfast: '', morningTea: 1, lunch, afternoonTea: 0,
+    snacks: '', dinner: '', waterLitres: 2.5, bedtime: '22:30', remarks: '',
+  });
+  const snapshot = async () => ({ daily: await db.getAll('daily'), monthly: await db.getAll('monthly') });
+  const backupOf = (daily, monthly = []) => parseBackup(JSON.stringify(buildBackup(daily, monthly))).data;
+
+  try {
+    await db.destroy();
+    await db.add('daily', day('2026-12-01', 'dal'));
+    check('add and read', (await db.get('daily', '2026-12-01'))?.lunch === 'dal');
+
+    let error;
+    await db.add('daily', day('2026-12-01', 'other')).catch((e) => { error = e; });
+    check('duplicate date is refused', error?.name === 'ConstraintError');
+    check('original survives the duplicate', (await db.get('daily', '2026-12-01')).lunch === 'dal');
+
+    await db.put('daily', day('2026-12-01', 'roti'));
+    check('edit', (await db.get('daily', '2026-12-01')).lunch === 'roti');
+
+    await db.add('daily', day('2026-12-02'));
+    await db.remove('daily', '2026-12-02');
+    check('delete', (await db.getAll('daily')).length === 1);
+
+    await db.setMeta('lastBackupAt', 'x');
+    check('settings', (await db.getMeta('lastBackupAt')) === 'x');
+
+    const incoming = backupOf(
+      [day('2026-12-01', 'from backup'), day('2026-12-03')],
+      [{ month: '2026-12', measuredOn: '2026-12-01', weightKg: 70 }],
+    );
+    await db.applyImport(planImport(await snapshot(), incoming, 'merge', 'keep'));
+    check('merge adds missing records', (await db.getAll('daily')).length === 2 && (await db.getAll('monthly')).length === 1);
+    check('merge keeps current on conflict', (await db.get('daily', '2026-12-01')).lunch === 'roti');
+
+    await db.applyImport(planImport(await snapshot(), incoming, 'merge', 'overwrite'));
+    check('merge can use backup version', (await db.get('daily', '2026-12-01')).lunch === 'from backup');
+
+    const before = JSON.stringify(await snapshot());
+    const broken = planImport(await snapshot(), backupOf([day('2026-12-09')]), 'replace');
+    broken.daily.add = [day('2026-12-09'), day('2026-12-09')];
+    await db.applyImport(broken).catch(() => {});
+    check('failed replace changes nothing', JSON.stringify(await snapshot()) === before);
+
+    await db.applyImport(planImport(await snapshot(), backupOf([day('2026-12-09')]), 'replace'));
+    const after = await snapshot();
+    check('replace swaps all data', after.daily.length === 1 && after.daily[0].date === '2026-12-09' && after.monthly.length === 0);
+    check('replace keeps settings', (await db.getMeta('lastBackupAt')) === 'x');
+
+    await db.destroy();
+  } catch (error) {
+    failed += 1;
+    lines.push(`FAIL unexpected error: ${error.stack || error}`);
+  }
+  document.getElementById('out').textContent = `${lines.join('\n')}\n\n${failed ? `${failed} FAILED` : 'ALL PASSED'}`;
+</script>

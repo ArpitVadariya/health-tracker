@@ -1,0 +1,5 @@
+# Personal data must never be committed
+health-backup-*.json
+health-before-replace-*.json
+*.csv
+.claude/

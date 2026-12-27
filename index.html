@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3f7fc">
+  <title>Health Tracker</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <svg hidden xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.500 17.500 19 19M19 5l-1.500 1.500M6.500 17.500 5 19"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500Z"/></symbol>
+    <symbol id="i-bread" viewBox="0 0 24 24"><path d="M5 11a3.500 3.500 0 0 1 1-6.800h12a3.500 3.500 0 0 1 1 6.800V20H5Z"/></symbol>
+    <symbol id="i-cup" viewBox="0 0 24 24"><path d="M4 10h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5ZM16 11h2a2.500 2.500 0 0 1 0 5h-2M8 3v3M12 3v3"/></symbol>
+    <symbol id="i-bowl" viewBox="0 0 24 24"><path d="M3 11h18a9 9 0 0 1-18 0ZM8 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4"/></symbol>
+    <symbol id="i-cookie" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 4 4 0 0 1-4-4 4 4 0 0 1-5-5Z"/><path d="M8 10h.01M9 15h.01M14 15h.01"/></symbol>
+    <symbol id="i-plate" viewBox="0 0 24 24"><path d="M6 3v7M4 3v4a2 2 0 0 0 4 0V3M6 10v11M18 3c-3 2-3 8 0 9v9"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11Z"/></symbol>
+    <symbol id="i-exercise" viewBox="0 0 24 24"><path d="M6 7v10M3 9.500v5M18 7v10M21 9.500v5M6 12h12"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 4h14v16H5ZM9 9h6M9 13h6M9 17h3"/></symbol>
+    <symbol id="i-scale" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 9a6 6 0 0 1 8 0M12 10l1.500-2"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20S3 14.500 3 8.500A4.500 4.500 0 0 1 12 6a4.500 4.500 0 0 1 9 2.500C21 14.500 12 20 12 20Z"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8M5 10v10h5v-6h4v6h5V10"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16ZM13.500 6.500l4 4"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16M7 17v-6M12 17V5M17 17v-9"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5M5 21h14"/></symbol>
+    <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/></symbol>
+  </svg>
+  <header>
+    <h1 id="title">Dashboard</h1>
+    <button type="button" id="theme-btn"><svg class="icon" aria-hidden="true"><use href="#i-theme"/></svg><span>Theme</span></button>
+  </header>
+  <div id="update-bar" class="banner" hidden>
+    <span>A new version is ready.</span>
+    <button type="button" id="update-btn">Update</button>
+  </div>
+
+  <main>
+    <section id="screen-dashboard" class="screen">
+      <div id="reminders"></div>
+      <h2 id="dash-date"></h2>
+      <div id="dash-hero" class="hero"></div>
+      <div id="dash-rings" class="rings card"></div>
+      <div id="dash-streaks" class="chips"></div>
+      <div class="card">
+        <h3><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>This week</h3>
+        <ul id="dash-week" class="plain"></ul>
+      </div>
+      <div id="dash-details" class="card"></div>
+      <a id="dash-action" class="button primary" href="#entry">Add today's entry</a>
+      <p id="dash-backup" class="muted"></p>
+      <details class="card">
+        <summary>My goals and height</summary>
+        <form id="profile-form" autocomplete="off">
+          <label>Sleep goal (hours) <input type="number" name="sleepGoal" min="4" max="12" step="0.5" inputmode="decimal"></label>
+          <label>Water goal (litres) <input type="number" name="waterGoal" min="0.5" max="10" step="0.25" inputmode="decimal"></label>
+          <label>Tea/coffee limit (cups) <input type="number" name="teaLimit" min="0" max="20" step="1" inputmode="numeric"></label>
+          <label>Height (cm), for BMI <input type="number" name="heightCm" min="90" max="250" step="1" inputmode="numeric"></label>
+        </form>
+        <p class="muted">Score out of 100: sleep 30, water 30, exercise 25, tea/coffee 15. Each cup over your limit takes 5. It is for motivation, not a medical measure.</p>
+      </details>
+    </section>
+
+    <section id="screen-entry" class="screen" hidden>
+      <form id="entry-form" class="card" autocomplete="off">
+        <label><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>Date <input type="date" name="date" required></label>
+        <p id="entry-status" class="muted"></p>
+        <label><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg>Wake Up <input type="time" name="wakeUp"></label>
+        <label class="check"><input type="checkbox" name="exercise"> <svg class="icon" aria-hidden="true"><use href="#i-exercise"/></svg>Exercise done</label>
+        <label><svg class="icon" aria-hidden="true"><use href="#i-bread"/></svg>Breakfast <textarea name="breakfast" rows="2"></textarea></label>
+        <div class="field"><svg class="icon" aria-hidden="true"><use href="#i-cup"/></svg>Morning Tea (with breakfast) <span class="stepper" data-step="1"><button type="button" data-dir="-1" aria-label="Less morning tea">−</button><input type="number" aria-label="Morning Tea" name="morningTea" min="0" step="1" inputmode="numeric"><button type="button" data-dir="1" aria-label="More morning tea">+</button></span></div>
+        <div class="field"><svg class="icon" aria-hidden="true"><use href="#i-cup"/></svg>Office Tea <span class="stepper" data-step="1"><button type="button" data-dir="-1" aria-label="Less office tea">−</button><input type="number" aria-label="Office Tea" name="officeTea" min="0" step="1" inputmode="numeric"><button type="button" data-dir="1" aria-label="More office tea">+</button></span></div>
+        <label><svg class="icon" aria-hidden="true"><use href="#i-bowl"/></svg>Lunch <textarea name="lunch" rows="2"></textarea></label>
+        <div class="field"><svg class="icon" aria-hidden="true"><use href="#i-cup"/></svg>Afternoon Tea <span class="stepper" data-step="1"><button type="button" data-dir="-1" aria-label="Less afternoon tea">−</button><input type="number" aria-label="Afternoon Tea" name="afternoonTea" min="0" step="1" inputmode="numeric"><button type="button" data-dir="1" aria-label="More afternoon tea">+</button></span></div>
+        <label><svg class="icon" aria-hidden="true"><use href="#i-cookie"/></svg>Snacks <textarea name="snacks" rows="2"></textarea></label>
+        <label><svg class="icon" aria-hidden="true"><use href="#i-plate"/></svg>Dinner <textarea name="dinner" rows="2"></textarea></label>
+        <div class="field"><svg class="icon" aria-hidden="true"><use href="#i-drop"/></svg>Water Intake (litres) <span class="stepper" data-step="0.25"><button type="button" data-dir="-1" aria-label="Less water">−</button><input type="number" aria-label="Water Intake (litres)" name="waterLitres" min="0" max="20" step="0.01" inputmode="decimal"><button type="button" data-dir="1" aria-label="More water">+</button></span></div>
+        <div class="bottles">
+          <div class="row"><button type="button" data-bottle="office">+ 1 office bottle</button><select data-size="office" aria-label="office bottle size"><option value="250">250 ml</option><option value="500">500 ml</option><option value="750">750 ml</option><option value="1000" selected>1 L</option><option value="1500">1.5 L</option><option value="2000">2 L</option></select></div>
+          <div class="row"><button type="button" data-bottle="pg">+ 1 PG bottle</button><select data-size="pg" aria-label="PG bottle size"><option value="250">250 ml</option><option value="500">500 ml</option><option value="750">750 ml</option><option value="1000" selected>1 L</option><option value="1500">1.5 L</option><option value="2000">2 L</option></select></div>
+          <button type="button" id="water-clear">Clear water</button>
+        </div>
+        <label><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg>Bedtime <input type="time" name="bedtime"></label>
+        <label><svg class="icon" aria-hidden="true"><use href="#i-note"/></svg>Remarks <textarea name="remarks" rows="2"></textarea></label>
+        <fieldset>
+          <legend><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg>Health problem today</legend>
+          <div class="choices">
+            <label><input type="checkbox" name="healthType" value="Headache"> Headache</label>
+            <label><input type="checkbox" name="healthType" value="Fever"> Fever</label>
+            <label><input type="checkbox" name="healthType" value="Cold or cough"> Cold or cough</label>
+            <label><input type="checkbox" name="healthType" value="Stomach ache"> Stomach ache</label>
+            <label><input type="checkbox" name="healthType" value="Body pain"> Body pain</label>
+            <label><input type="checkbox" name="healthType" value="Tired"> Tired</label>
+            <label><input type="checkbox" name="healthType" value="Feeling ill"> Feeling ill</label>
+            <label><input type="checkbox" name="healthType" value="Other"> Other</label>
+          </div>
+          <label>Health note <textarea name="healthNote" rows="2" placeholder="Headache since afternoon, took rest"></textarea></label>
+        </fieldset>
+        <div class="tiles">
+          <div class="tile"><span>Sleep Hours</span><strong id="entry-sleep">—</strong></div>
+          <div class="tile"><span>Tea/Coffee Total</span><strong id="entry-tea">0</strong></div>
+        </div>
+        <p id="entry-sleep-note" class="muted"></p>
+        <button type="submit" class="primary">Save</button>
+        <button type="button" id="entry-delete" class="danger" hidden>Delete this record</button>
+      </form>
+
+      <h2 id="monthly-heading">Monthly measurements</h2>
+      <form id="monthly-form" class="card" autocomplete="off">
+        <label><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>Measured on <input type="date" name="measuredOn" required></label>
+        <p id="monthly-status" class="muted"></p>
+        <label><svg class="icon" aria-hidden="true"><use href="#i-scale"/></svg>Weight (kg) <input type="number" name="weightKg" min="1" max="500" step="0.1" inputmode="decimal" required></label>
+        <details>
+          <summary>Other measurements (optional)</summary>
+          <label>Waist (cm) <input type="number" name="waistCm" min="1" max="300" step="0.1" inputmode="decimal"></label>
+          <label>Chest (cm) <input type="number" name="chestCm" min="1" max="300" step="0.1" inputmode="decimal"></label>
+          <label>Hips (cm) <input type="number" name="hipsCm" min="1" max="300" step="0.1" inputmode="decimal"></label>
+          <label>Blood pressure <input type="text" name="bloodPressure" placeholder="120/80"></label>
+          <label>Blood sugar (mg/dL) <input type="number" name="bloodSugar" min="1" max="1000" step="1" inputmode="numeric"></label>
+          <label>Notes <textarea name="notes" rows="2"></textarea></label>
+        </details>
+        <button type="submit" class="primary">Save measurements</button>
+        <button type="button" id="monthly-delete" class="danger" hidden>Delete measurements</button>
+      </form>
+    </section>
+
+    <section id="screen-history" class="screen" hidden>
+      <div class="row segmented">
+        <button type="button" data-view="cards" aria-pressed="true">Cards</button>
+        <button type="button" data-view="table" aria-pressed="false">Table</button>
+      </div>
+      <div id="history-table" hidden>
+        <div class="row period">
+          <button type="button" id="table-prev" aria-label="Previous month">‹</button>
+          <strong id="table-label"></strong>
+          <button type="button" id="table-next" aria-label="Next month">›</button>
+        </div>
+        <div class="sheet"><table id="sheet"></table></div>
+        <p class="muted">Swipe sideways to see all columns. Tap a date to edit that day.</p>
+      </div>
+      <div id="history-cards">
+      <div class="card">
+        <label>Month <input type="month" id="history-month"></label>
+        <div class="row">
+          <label>From <input type="date" id="history-from"></label>
+          <label>To <input type="date" id="history-to"></label>
+        </div>
+        <button type="button" id="history-clear">Show all</button>
+      </div>
+      <p id="history-count" class="muted"></p>
+      <div id="history-list"></div>
+      <h2>Monthly measurements</h2>
+      <div id="history-monthly"></div>
+      </div>
+    </section>
+
+    <section id="screen-reports" class="screen" hidden>
+      <div class="row segmented">
+        <button type="button" data-period="week">Weekly</button>
+        <button type="button" data-period="month">Monthly</button>
+        <button type="button" data-period="quarter">Quarterly</button>
+        <button type="button" data-period="all">All</button>
+      </div>
+      <div class="row period" id="report-nav">
+        <button type="button" id="report-prev" aria-label="Previous period">‹</button>
+        <strong id="report-label"></strong>
+        <button type="button" id="report-next" aria-label="Next period">›</button>
+      </div>
+      <div id="report-tiles" class="tiles"></div>
+      <div class="card">
+        <h3><svg class="icon" aria-hidden="true"><use href="#i-scale"/></svg>Body trends</h3>
+        <ul id="report-body" class="plain"></ul>
+      </div>
+      <div class="card">
+        <h3><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg>Your patterns</h3>
+        <ul id="report-patterns" class="plain"></ul>
+        <p class="muted">From all your records. A pattern is not proof of a cause.</p>
+      </div>
+      <div class="card"><h3><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg>Sleep (hours)</h3><div class="chart"><canvas id="chart-sleep"></canvas></div></div>
+      <div class="card"><h3><svg class="icon" aria-hidden="true"><use href="#i-drop"/></svg>Water (litres)</h3><div class="chart"><canvas id="chart-water"></canvas></div></div>
+      <div class="card"><h3><svg class="icon" aria-hidden="true"><use href="#i-cup"/></svg><span id="title-tea"></span></h3><div class="chart"><canvas id="chart-tea"></canvas></div></div>
+      <div class="card"><h3><svg class="icon" aria-hidden="true"><use href="#i-exercise"/></svg><span id="title-exercise"></span></h3><div class="chart short"><canvas id="chart-exercise"></canvas></div></div>
+      <div class="card"><h3><svg class="icon" aria-hidden="true"><use href="#i-scale"/></svg>Weight by month (kg)</h3><div class="chart"><canvas id="chart-weight"></canvas></div></div>
+    </section>
+
+    <section id="screen-backup" class="screen" hidden>
+      <div class="card">
+        <h3>Full backup</h3>
+        <p id="backup-last" class="muted"></p>
+        <button type="button" id="export-json" class="primary">Save backup (JSON)</button>
+      </div>
+      <div class="card">
+        <h3>Export CSV</h3>
+        <label>Month <input type="month" id="csv-month"></label>
+        <button type="button" id="export-csv-month">Export this month</button>
+        <button type="button" id="export-csv-all">Export complete history</button>
+        <button type="button" id="export-csv-monthly">Export measurements</button>
+      </div>
+      <div class="card">
+        <h3>Restore</h3>
+        <label>Backup (JSON) or Google Sheet (CSV) <input type="file" id="import-file" accept=".json,.csv,application/json,text/csv,text/comma-separated-values"></label>
+        <div id="import-preview" hidden>
+          <p id="import-summary"></p>
+          <fieldset>
+            <legend>How to import</legend>
+            <label class="check"><input type="radio" name="mode" value="merge" checked> Merge: add missing records</label>
+            <label class="check"><input type="radio" name="mode" value="replace"> Replace: erase current data first</label>
+          </fieldset>
+          <fieldset id="import-conflicts">
+            <legend>Records that differ</legend>
+            <label class="check"><input type="radio" name="conflict" value="keep" checked> Keep what is on this phone</label>
+            <label class="check"><input type="radio" name="conflict" value="overwrite"> Use the backup version</label>
+          </fieldset>
+          <button type="button" id="import-run" class="primary">Import</button>
+        </div>
+        <p id="import-result" role="status"></p>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="appearance" aria-labelledby="appearance-title">
+    <form method="dialog">
+      <h2 id="appearance-title">Appearance</h2>
+      <fieldset>
+        <legend>Mode</legend>
+        <label class="check"><input type="radio" name="mode" value="auto"> Auto (follow phone)</label>
+        <label class="check"><input type="radio" name="mode" value="light"> Light</label>
+        <label class="check"><input type="radio" name="mode" value="dark"> Dark</label>
+      </fieldset>
+      <fieldset>
+        <legend>Colour</legend>
+        <label class="check"><input type="radio" name="color" value="ocean"> Ocean blue</label>
+        <label class="check"><input type="radio" name="color" value="purple"> Royal purple</label>
+        <label class="check"><input type="radio" name="color" value="orange"> Sunset orange</label>
+        <label class="check"><input type="radio" name="color" value="mono"> Black and white</label>
+      </fieldset>
+      <fieldset>
+        <legend>Font</legend>
+        <label class="check"><input type="radio" name="font" value="inter"> Inter</label>
+        <label class="check"><input type="radio" name="font" value="poppins"> Poppins</label>
+        <label class="check"><input type="radio" name="font" value="nunito"> Nunito</label>
+        <label class="check"><input type="radio" name="font" value="system"> Phone default</label>
+      </fieldset>
+      <button type="submit" class="primary">Done</button>
+    </form>
+  </dialog>
+
+  <div id="toast" role="status" hidden></div>
+
+  <nav>
+    <a href="#dashboard" data-screen="dashboard"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></a>
+    <a href="#entry" data-screen="entry"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg><span>Entry</span></a>
+    <a href="#history" data-screen="history"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span>History</span></a>
+    <a href="#reports" data-screen="reports"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg><span>Reports</span></a>
+    <a href="#backup" data-screen="backup"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span>Backup</span></a>
+  </nav>
+
+  <script src="vendor/chart.umd.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
